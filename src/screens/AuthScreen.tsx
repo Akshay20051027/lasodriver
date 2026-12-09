@@ -3,6 +3,8 @@ import { Image, Text, View } from "react-native";
 import { ActionButton, Badge, Field, Muted, Panel, Screen } from "../components/Ui";
 import { fontFamily, radius, spacing, ThemeTokens } from "../theme/tokens";
 import { DEMO_LOGIN_OTP } from "../simulation/types";
+import Constants from "expo-constants";
+import { useLocalization } from "../localization";
 
 export function AuthScreen({
   theme,
@@ -15,6 +17,7 @@ export function AuthScreen({
   error: string;
   onVerify: (phone: string, otp: string) => void;
 }) {
+  const { t } = useLocalization();
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
   const [step, setStep] = useState<"phone" | "otp">("phone");
@@ -23,7 +26,7 @@ export function AuthScreen({
   const sendDemoCode = () => {
     const digits = phone.replace(/\D/g, "");
     if (digits.length < 10) {
-      setLocalError("Enter a 10-digit demo phone number.");
+      setLocalError(t("errors.invalidPhone"));
       return;
     }
     setLocalError("");
@@ -39,28 +42,28 @@ export function AuthScreen({
           accessibilityLabel="LaSO logo"
           style={{ width: 184, height: 74 }}
         />
-        <Badge label="Driver platform" theme={theme} tone="information" />
+        <Badge label={t("auth.driverPlatform")} theme={theme} tone="information" />
       </View>
       <Panel theme={theme} style={{ padding: 22, gap: 15 }}>
         <Text style={{ color: theme.text, fontSize: 24, fontFamily: fontFamily.bold }}>
-          {step === "phone" ? "Welcome, driver" : "Verify your number"}
+          {step === "phone" ? t("auth.welcome") : t("auth.verifyNumber")}
         </Text>
         <Muted theme={theme}>
           {step === "phone"
-            ? "Enter your mobile number to continue."
-            : `Use the presentation verification code ${DEMO_LOGIN_OTP}. No SMS is sent.`}
+            ? t("auth.phonePrompt")
+            : t("auth.otpPrompt", { code: DEMO_LOGIN_OTP })}
         </Muted>
         {step === "phone" ? (
           <>
             <Field
-              label="Mobile number"
+              label={t("auth.mobileNumber")}
               theme={theme}
               value={phone}
               onChangeText={(value) => {
                 setPhone(value);
                 setLocalError("");
               }}
-              placeholder="10-digit number"
+              placeholder={t("auth.phonePlaceholder")}
               keyboardType="phone-pad"
               maxLength={14}
             />
@@ -73,37 +76,37 @@ export function AuthScreen({
               }}
             >
               <Text style={{ fontFamily: fontFamily.bold, color: theme.navy, fontSize: 13 }}>
-                PRESENTATION AUTHENTICATION
+                {t("auth.localSignIn")}
               </Text>
               <Text style={{ fontFamily: fontFamily.regular, color: theme.navy, fontSize: 12, lineHeight: 18 }}>
-                No phone number leaves this device. This verification is local and does not authenticate a real account.
+                {t("auth.noPhoneSent")}
               </Text>
             </View>
-            <ActionButton label="Continue" icon="arrow-right" theme={theme} onPress={sendDemoCode} loading={loading} />
+            <ActionButton label={t("auth.continue")} icon="arrow-right" theme={theme} onPress={sendDemoCode} loading={loading} />
           </>
         ) : (
           <>
             <Field
-              label="Verification code"
+              label={t("auth.verificationCode")}
               theme={theme}
               value={otp}
               onChangeText={(value) => {
                 setOtp(value.replace(/\D/g, "").slice(0, 4));
                 setLocalError("");
               }}
-              placeholder="4-digit verification code"
+              placeholder={t("auth.otpPlaceholder")}
               keyboardType="number-pad"
               maxLength={4}
             />
             <ActionButton
-              label="Verify and continue"
+              label={t("auth.verifyContinue")}
               icon="shield-check-outline"
               theme={theme}
               onPress={() => onVerify(phone, otp)}
               loading={loading}
             />
             <ActionButton
-              label="Change number"
+              label={t("auth.changeNumber")}
               variant="outline"
               theme={theme}
               onPress={() => {
@@ -121,7 +124,7 @@ export function AuthScreen({
         ) : null}
       </Panel>
       <Text style={{ color: theme.muted, textAlign: "center", marginTop: 16, fontFamily: fontFamily.regular, fontSize: 12 }}>
-        LaSO Driver 1.0.0 · Standalone presentation app
+        {t("auth.footer", { version: Constants.expoConfig?.version ?? "1.0.0" })}
       </Text>
     </Screen>
   );

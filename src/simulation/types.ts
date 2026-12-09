@@ -1,3 +1,5 @@
+import type { LanguageCode } from "../localization";
+
 export type RideStatus =
   | "requested"
   | "accepted"
@@ -131,7 +133,7 @@ export interface SupportTicket {
 export interface DriverSettings {
   darkMode: boolean;
   themePreference: "system" | "light" | "dark";
-  language: "English" | "Hindi";
+  language: LanguageCode;
   latencyMs: number;
   scenario: SimulationScenario;
 }

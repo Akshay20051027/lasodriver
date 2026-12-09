@@ -4,6 +4,7 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { ActionButton, Badge, Muted, Panel } from "./Ui";
 import { fontFamily, spacing, ThemeTokens } from "../theme/tokens";
 import { DriverRide } from "../simulation/types";
+import { useLocalization } from "../localization";
 
 export function IncomingRideModal({
   ride,
@@ -20,6 +21,7 @@ export function IncomingRideModal({
   onAccept: () => void;
   onReject: () => void;
 }) {
+  const { t, formatCurrency, formatNumber, vehicleCategory } = useLocalization();
   const slide = useRef(new Animated.Value(36)).current;
   const opacity = useRef(new Animated.Value(0)).current;
   const visible = ride?.status === "requested";
@@ -46,7 +48,7 @@ export function IncomingRideModal({
           <Animated.View style={{ transform: [{ translateY: slide }], opacity }}>
             <Panel theme={theme} style={{ padding: 20, gap: 13 }}>
               <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-                <Badge label="NEW RIDE REQUEST" theme={theme} tone="information" />
+                <Badge label={t("dashboard.newRequest")} theme={theme} tone="information" />
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
                   <MaterialCommunityIcons name="timer-sand" size={17} color={theme.error} />
                   <Text accessibilityLiveRegion="polite" style={{ color: theme.error, fontFamily: fontFamily.bold, fontSize: 15 }}>
@@ -56,9 +58,9 @@ export function IncomingRideModal({
               </View>
               <View style={{ alignItems: "center", gap: 4, paddingVertical: 5 }}>
                 <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 27 }}>
-                  ₹{ride.fare}
+                  {formatCurrency(ride.fare)}
                 </Text>
-                <Muted theme={theme}>Estimated fare · {ride.distanceKm.toFixed(1)} km · {ride.etaMinutes} min</Muted>
+                <Muted theme={theme}>{t("rides.estimatedFare", { distance: formatNumber(ride.distanceKm, { maximumFractionDigits: 1 }), minutes: formatNumber(ride.etaMinutes) })}</Muted>
               </View>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
                 <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: theme.primary, alignItems: "center", justifyContent: "center" }}>
@@ -66,30 +68,29 @@ export function IncomingRideModal({
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 15 }}>{ride.passenger.name}</Text>
-                  <Text style={{ color: theme.muted, fontFamily: fontFamily.medium, fontSize: 12 }}>★ {ride.passenger.rating.toFixed(1)} · {ride.vehicleCategory}</Text>
+                  <Text style={{ color: theme.muted, fontFamily: fontFamily.medium, fontSize: 12 }}>★ {formatNumber(ride.passenger.rating, { maximumFractionDigits: 1 })} · {vehicleCategory(ride.vehicleCategory)}</Text>
                 </View>
-                <Text style={{ color: theme.muted, fontFamily: fontFamily.medium, fontSize: 11 }}>DEMO</Text>
               </View>
               <View style={{ flexDirection: "row", gap: 10 }}>
                 <View style={{ flex: 1 }}>
-                  <Text style={{ color: theme.muted, fontFamily: fontFamily.medium, fontSize: 10 }}>PICKUP</Text>
+                  <Text style={{ color: theme.muted, fontFamily: fontFamily.medium, fontSize: 10 }}>{t("rides.pickup")}</Text>
                   <Text numberOfLines={2} style={{ color: theme.text, fontFamily: fontFamily.medium, fontSize: 12 }}>{ride.pickup.address}</Text>
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={{ color: theme.muted, fontFamily: fontFamily.medium, fontSize: 10 }}>DROP</Text>
+                  <Text style={{ color: theme.muted, fontFamily: fontFamily.medium, fontSize: 10 }}>{t("rides.destination")}</Text>
                   <Text numberOfLines={2} style={{ color: theme.text, fontFamily: fontFamily.medium, fontSize: 12 }}>{ride.destination.address}</Text>
                 </View>
               </View>
               <View style={{ flexDirection: "row", gap: 10, marginTop: 4 }}>
                 <View style={{ flex: 1 }}>
-                  <ActionButton label="Reject" icon="close" variant="outline" theme={theme} onPress={onReject} disabled={busy} />
+                  <ActionButton label={t("rides.reject")} icon="close" variant="outline" theme={theme} onPress={onReject} disabled={busy} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <ActionButton label="Accept ride" icon="check" theme={theme} onPress={onAccept} loading={busy} />
+                  <ActionButton label={t("rides.accept")} icon="check" theme={theme} onPress={onAccept} loading={busy} />
                 </View>
               </View>
               <Text style={{ textAlign: "center", color: theme.muted, fontFamily: fontFamily.regular, fontSize: 10 }}>
-                Passenger details and fare are simulated.
+                {t("rides.disclosure")}
               </Text>
             </Panel>
           </Animated.View>

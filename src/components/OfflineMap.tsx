@@ -2,23 +2,25 @@ import React, { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { fontFamily, radius, ThemeTokens } from "../theme/tokens";
+import { useLocalization } from "../localization";
 
 export function OfflineMap({
   theme,
   progress = 0,
-  label = "JAIPUR · SIMULATED",
+  label = "Jaipur",
 }: {
   theme: ThemeTokens;
   progress?: number;
   label?: string;
 }) {
+  const { t, formatNumber } = useLocalization();
   const [zoom, setZoom] = useState(1);
   const driverLeft = `${Math.min(83, 18 + Math.max(progress, 0) * 62)}%` as `${number}%`;
   const driverTop = `${Math.min(70, 28 + Math.max(progress, 0) * 18)}%` as `${number}%`;
   return (
     <View
       accessibilityRole="image"
-      accessibilityLabel={`Offline simulated map, ${label}`}
+      accessibilityLabel={t("map.accessibility", { label })}
       style={[styles.map, { backgroundColor: theme.mapBase }]}
     >
       <View style={[styles.park, { backgroundColor: `${theme.success}25`, top: 24, left: 18 }]} />
@@ -69,7 +71,7 @@ export function OfflineMap({
       <View style={styles.controls}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Zoom in on simulated map"
+          accessibilityLabel={t("map.zoomIn")}
           onPress={() => setZoom((value) => Math.min(3, value + 1))}
           style={[styles.control, { backgroundColor: theme.surface }]}
         >
@@ -77,7 +79,7 @@ export function OfflineMap({
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Zoom out on simulated map"
+          accessibilityLabel={t("map.zoomOut")}
           onPress={() => setZoom((value) => Math.max(1, value - 1))}
           style={[styles.control, { backgroundColor: theme.surface }]}
         >
@@ -86,7 +88,7 @@ export function OfflineMap({
       </View>
       <View style={[styles.zoomPill, { backgroundColor: theme.surface }]}>
         <Text style={{ color: theme.muted, fontFamily: fontFamily.medium, fontSize: 10 }}>
-          DEMO ZOOM {zoom}×
+          {t("map.zoom", { value: formatNumber(zoom) })}
         </Text>
       </View>
     </View>
@@ -188,8 +190,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   control: {
-    width: 32,
-    height: 32,
+    width: 48,
+    height: 48,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 10,

@@ -28,6 +28,7 @@ import {
   RegistrationStatus,
 } from "./simulation/types";
 import { darkTheme, fontFamily, lightTheme, ThemeTokens } from "./theme/tokens";
+import { LanguageCode, LocalizationProvider, translate, translateError } from "./localization";
 
 type Tab = "home" | "rides" | "earnings" | "more";
 
@@ -42,6 +43,7 @@ export function DriverApp() {
     LassoRobotoBold: require("../assets/fonts/Roboto-Bold.ttf"),
   });
   const [state, setState] = useState<DriverState | null>(null);
+  const language: LanguageCode = state?.settings.language ?? "en";
   const [bootError, setBootError] = useState("");
   const [busy, setBusy] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -92,12 +94,12 @@ export function DriverApp() {
         if (successMessage) setNotice(successMessage);
         return updated;
       } catch (error) {
-        setErrorMessage(getErrorMessage(error));
+        setErrorMessage(translateError(language, getErrorMessage(error)));
       } finally {
         setBusy(false);
       }
     },
-    [state, busy],
+    [state, busy, language],
   );
 
   const currentRequest = state?.currentRide?.status === "requested" ? state.currentRide : null;
@@ -121,12 +123,12 @@ export function DriverApp() {
 
   const recoverStorage = () => {
     Alert.alert(
-      "Reset local demo data?",
-      "This deletes only the Driver App's saved demo profile, rides, and transactions on this device.",
+      translate(language, "app.resetTitle"),
+      translate(language, "app.resetMessage"),
       [
-        { text: "Keep data", style: "cancel" },
+        { text: translate(language, "app.keepData"), style: "cancel" },
         {
-          text: "Reset demo data",
+          text: translate(language, "app.resetData"),
           style: "destructive",
           onPress: () => {
             void DriverSimulationService.reset()
@@ -144,7 +146,7 @@ export function DriverApp() {
   if (!fontsLoaded && !fontError) {
     return (
       <View style={{ flex: 1, backgroundColor: lightTheme.background, alignItems: "center", justifyContent: "center" }}>
-        <Text style={{ color: lightTheme.text }}>Loading LaSO Driver…</Text>
+        <Text style={{ color: lightTheme.text }}>{translate(language, "common.loading")}</Text>
       </View>
     );
   }
@@ -153,7 +155,7 @@ export function DriverApp() {
     return (
       <View style={{ flex: 1, backgroundColor: lightTheme.background, padding: 24, justifyContent: "center", gap: 12 }}>
         <StatusBar style="dark" />
-        <Text accessibilityRole="alert" style={{ color: lightTheme.error, fontWeight: "700" }}>Could not load bundled typography: {getErrorMessage(fontError)}</Text>
+        <Text accessibilityRole="alert" style={{ color: lightTheme.error, fontWeight: "700" }}>{translate(language, "app.loadingTypography")} {getErrorMessage(fontError)}</Text>
       </View>
     );
   }
@@ -163,10 +165,10 @@ export function DriverApp() {
       <View style={{ flex: 1, backgroundColor: lightTheme.background, padding: 22, justifyContent: "center", gap: 14 }}>
         <StatusBar style="dark" />
         <Panel theme={lightTheme}>
-          <Text style={{ color: lightTheme.error, fontSize: 17, fontWeight: "700" }}>Could not load saved demo data</Text>
+          <Text style={{ color: lightTheme.error, fontSize: 17, fontWeight: "700" }}>{translate(language, "app.loadDataFailed")}</Text>
           <Text accessibilityRole="alert" style={{ color: lightTheme.text, lineHeight: 21 }}>{bootError}</Text>
-          <ActionButton label="Try loading again" icon="refresh" theme={lightTheme} onPress={() => void loadState()} />
-          <ActionButton label="Reset local demo data" icon="delete-outline" variant="outline" theme={lightTheme} onPress={recoverStorage} />
+          <ActionButton label={translate(language, "common.retry")} icon="refresh" theme={lightTheme} onPress={() => void loadState()} />
+          <ActionButton label={translate(language, "app.resetData")} icon="delete-outline" variant="outline" theme={lightTheme} onPress={recoverStorage} />
         </Panel>
       </View>
     );
@@ -188,22 +190,22 @@ export function DriverApp() {
       message: (current) => DriverSimulationService.sendPassengerMessage(current, String(value ?? "")),
     };
     const messages: Record<RideAction, string> = {
-      accept: "Ride accepted locally.",
-      reject: "Demo request rejected.",
-      arrive: "Arrival recorded in the simulation.",
-      start: "OTP verified; demo trip started.",
-      complete: "Demo route completed.",
-      payment: "Simulated payment added to your wallet.",
-      rate: "Passenger rating saved locally.",
-      cancel: "Demo ride cancelled.",
-      "no-show": "No-show recorded locally.",
-      message: "Message preview saved locally; nothing was sent.",
+      accept: translate(language, "app.rideAccepted"),
+      reject: translate(language, "app.rideRejected"),
+      arrive: translate(language, "app.arrivalRecorded"),
+      start: translate(language, "app.tripStarted"),
+      complete: translate(language, "app.tripCompleted"),
+      payment: translate(language, "app.paymentRecorded"),
+      rate: translate(language, "app.ratingSaved"),
+      cancel: translate(language, "app.rideCancelled"),
+      "no-show": translate(language, "app.noShowRecorded"),
+      message: translate(language, "app.messagePreviewSaved"),
     };
     void perform(actions[action], messages[action]);
   };
 
   const openRequest = () => {
-    void perform((current) => DriverSimulationService.requestRide(current), "A deterministic demo ride request is ready.");
+    void perform((current) => DriverSimulationService.requestRide(current), translate(language, "app.requestReady"));
   };
 
   const submitRegistration = async (
@@ -216,7 +218,7 @@ export function DriverApp() {
         next = await DriverSimulationService.setDocumentPreview(next, key, previews[key]);
       }
       return DriverSimulationService.submitRegistration(next);
-    }, "Sample registration submitted for local review.");
+    }, translate(language, "app.registrationSubmitted"));
     if (updated) setShowRegistration(false);
   };
 
@@ -225,7 +227,8 @@ export function DriverApp() {
   };
 
   const onVerification = (status: Extract<RegistrationStatus, "approved" | "rejected">) => {
-    void perform((current) => DriverSimulationService.simulateVerification(current, status), `Demo registration ${status}.`);
+    const localizedStatus = translate(language, status === "approved" ? "common.status.approved" : "common.status.changesRequested");
+    void perform((current) => DriverSimulationService.simulateVerification(current, status), translate(language, "app.registrationStatus", { status: localizedStatus }));
   };
 
   const openNotifications = () => {
@@ -241,21 +244,21 @@ export function DriverApp() {
     setNotice("");
     try {
       const directory = FileSystem.documentDirectory;
-      if (!directory) throw new Error("The app's local document directory is unavailable.");
+      if (!directory) throw new Error(translate(language, "app.exportUnavailable"));
       const filename = `lasso-driver-earnings-${new Date().toISOString().slice(0, 10)}.csv`;
       const uri = `${directory}${filename}`;
       await FileSystem.writeAsStringAsync(uri, contents, { encoding: FileSystem.EncodingType.UTF8 });
       if (!(await Sharing.isAvailableAsync())) {
-        throw new Error(`The CSV was created at ${uri}, but the system share sheet is unavailable.`);
+        throw new Error(translate(language, "app.shareUnavailable"));
       }
       await Sharing.shareAsync(uri, {
         mimeType: "text/csv",
-        dialogTitle: "Save or share demo earnings CSV",
+        dialogTitle: translate(language, "earnings.exportCsv"),
         UTI: "public.comma-separated-values-text",
       });
-      setNotice(`Demo earnings CSV created: ${filename}`);
+      setNotice(translate(language, "app.exportSuccess", { filename }));
     } catch (error) {
-      setErrorMessage(`Could not export the local earnings CSV: ${getErrorMessage(error)}`);
+      setErrorMessage(`${translate(language, "app.exportError")} ${getErrorMessage(error)}`);
     }
   };
 
@@ -268,7 +271,7 @@ export function DriverApp() {
     try {
       syncAdapter.enqueue(state.currentRide);
       setSyncQueueCount(syncAdapter.getQueuedEvents().length);
-      setNotice("Compatible ride event added to the in-memory developer preview. No connection was made.");
+      setNotice(`${translate(language, "developer.previewEvent")}: ${translate(language, "developer.previewQueue", { count: syncQueueCount + 1 })}`);
       setErrorMessage("");
     } catch (error) {
       setErrorMessage(getErrorMessage(error));
@@ -280,7 +283,7 @@ export function DriverApp() {
   };
 
   const onUpdateProfile = (updates: Partial<Pick<DriverProfile, "name" | "city" | "vehicleCategory" | "vehicleModel" | "registrationNumber">>) => {
-    void perform((current) => DriverSimulationService.updateProfile(current, updates), "Local profile saved.");
+    void perform((current) => DriverSimulationService.updateProfile(current, updates), translate(language, "app.profileSaved"));
   };
 
   const content = showRegistration ? (
@@ -291,14 +294,13 @@ export function DriverApp() {
       onBack={() => setShowRegistration(false)}
       onSubmit={(updates, previews) => void submitRegistration(updates, previews)}
       onToggleDocument={onToggleDocument}
-      onReview={onVerification}
     />
   ) : !state.sessionActive ? (
     <AuthScreen
       theme={theme}
       loading={busy}
       error={errorMessage}
-      onVerify={(phone, otp) => void perform((current) => DriverSimulationService.login(current, phone, otp), "Demo session started.")}
+      onVerify={(phone, otp) => void perform((current) => DriverSimulationService.login(current, phone, otp), translate(language, "app.loginSuccess"))}
     />
   ) : tab === "home" ? (
     <DashboardScreen
@@ -306,7 +308,7 @@ export function DriverApp() {
       theme={theme}
       busy={busy}
       unreadCount={unreadCount}
-      onToggleOnline={(value) => void perform((current) => DriverSimulationService.setOnline(current, value), value ? "You are online in the local demo." : "You are offline.")}
+      onToggleOnline={(value) => void perform((current) => DriverSimulationService.setOnline(current, value), translate(language, value ? "app.online" : "app.offline"))}
       onRequestRide={openRequest}
       onOpenRides={() => setTab("rides")}
       onOpenNotifications={openNotifications}
@@ -320,16 +322,16 @@ export function DriverApp() {
       now={now}
       onAction={runRideAction}
       onRequest={openRequest}
-      onSchedule={() => void perform((current) => DriverSimulationService.scheduleRide(current), "Demo ride scheduled locally.")}
-      onDispatch={(id) => void perform((current) => DriverSimulationService.dispatchScheduledRide(current, id), "Scheduled demo ride dispatched.")}
+      onSchedule={() => void perform((current) => DriverSimulationService.scheduleRide(current), translate(language, "app.rideScheduled"))}
+      onDispatch={(id) => void perform((current) => DriverSimulationService.dispatchScheduledRide(current, id), translate(language, "app.rideDispatched"))}
     />
   ) : tab === "earnings" ? (
     <EarningsScreen
       state={state}
       theme={theme}
       busy={busy}
-      onWithdraw={(amount) => void perform((current) => DriverSimulationService.requestWithdrawal(current, amount), "Demo payout request saved.")}
-      onSettle={(id) => void perform((current) => DriverSimulationService.settleWithdrawal(current, id), "Demo payout marked settled locally.")}
+      onWithdraw={(amount) => void perform((current) => DriverSimulationService.requestWithdrawal(current, amount), translate(language, "app.payoutRequested"))}
+      onSettle={(id) => void perform((current) => DriverSimulationService.settleWithdrawal(current, id), translate(language, "app.payoutSettled"))}
       onExport={exportEarningsCsv}
     />
   ) : (
@@ -339,17 +341,18 @@ export function DriverApp() {
       busy={busy}
       openNotifications={openNotificationsPage}
       appVersion={Constants.expoConfig?.version ?? "1.0.0"}
-      onLogout={() => void perform((current) => DriverSimulationService.logout(current), "You have been logged out.")}
+      onLogout={() => void perform((current) => DriverSimulationService.logout(current), translate(language, "app.logoutSuccess"))}
       onOpenRegistration={() => setShowRegistration(true)}
       onUpdateProfile={onUpdateProfile}
       onUpdateSettings={onUpdateSettings}
       onReadNotifications={() => void perform((current) => DriverSimulationService.markNotificationsRead(current))}
-      onSupport={(category, message) => void perform((current) => DriverSimulationService.addSupportTicket(current, category, message), "Your message was saved on this device and was not sent.")}
-      onSafety={() => void perform((current) => DriverSimulationService.addSafetyDemo(current), "Your safety note was saved on this device. No emergency services were contacted.")}
+      onSupport={(category, message) => void perform((current) => DriverSimulationService.addSupportTicket(current, category, message), translate(language, "app.supportSaved"))}
+      onSafety={() => void perform((current) => DriverSimulationService.addSafetyDemo(current), translate(language, "app.safetySaved"))}
     />
   );
 
   return (
+    <LocalizationProvider language={language}>
     <View style={{ flex: 1, backgroundColor: theme.background }}>
       <StatusBar style={isDark ? "light" : "dark"} />
       <View style={{ flex: 1 }}>{content}</View>
@@ -373,10 +376,10 @@ export function DriverApp() {
       {state.sessionActive && !showRegistration ? (
         <View style={{ flexDirection: "row", backgroundColor: theme.surface, borderTopWidth: 1, borderTopColor: theme.border, paddingTop: 7, paddingBottom: 9 }}>
           {([
-            ["home", "Home", "home-variant-outline"],
-            ["rides", "Rides", "car-clock"],
-            ["earnings", "Earnings", "chart-line"],
-            ["more", "More", "dots-horizontal-circle-outline"],
+            ["home", translate(language, "tabs.home"), "home-variant-outline"],
+            ["rides", translate(language, "tabs.rides"), "car-clock"],
+            ["earnings", translate(language, "tabs.earnings"), "chart-line"],
+            ["more", translate(language, "tabs.more"), "dots-horizontal-circle-outline"],
           ] as const).map(([key, label, icon]) => (
             <Pressable
               key={key}
@@ -430,9 +433,11 @@ export function DriverApp() {
           onClose={() => setShowDeveloperTools(false)}
           onUpdateSettings={onUpdateSettings}
           onQueueSync={handleQueueSync}
+          onReview={onVerification}
         />
       </Modal>
     </View>
+    </LocalizationProvider>
   );
 }
 

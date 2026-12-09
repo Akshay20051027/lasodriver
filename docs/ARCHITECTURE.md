@@ -8,7 +8,8 @@
 - `src/components/` contains reusable themed controls, the offline map, and incoming-request presentation.
 - `src/simulation/DriverSimulationService.ts` owns deterministic fixtures, state transitions, compatibility mapping, latency, scenario failures, calculations, and persistence.
 - `src/simulation/types.ts` defines the driver, document, transaction, and shared ride contracts.
-- `src/theme/tokens.ts` mirrors the User App yellow/navy palette and light/dark semantic tokens.
+- `src/theme/tokens.ts` defines the official LaSO navy-and-green palette and light/dark semantic tokens.
+- `src/localization/` provides English, Telugu, Hindi, Tamil, and Kannada translations plus locale-aware formatting.
 
 ## Authentication and private data
 

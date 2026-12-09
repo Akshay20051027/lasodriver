@@ -6,6 +6,7 @@ import { OfflineMap } from "../components/OfflineMap";
 import { fontFamily, ThemeTokens } from "../theme/tokens";
 import { DriverRide, DriverState } from "../simulation/types";
 import { getRideProgress } from "../simulation/DriverSimulationService";
+import { useLocalization } from "../localization";
 
 export type RideAction =
   | "accept"
@@ -41,8 +42,8 @@ export function RideScreen({
   onSchedule: () => void;
   onDispatch: (id: string) => void;
 }) {
+  const { t, formatCurrency, formatNumber, formatDateTime, vehicleCategory } = useLocalization();
   const [otp, setOtp] = useState("");
-  const [message, setMessage] = useState("");
   const ride = state.currentRide;
   const isActive = activeStatus(ride);
   const progress = ride ? getRideProgress(ride, now) : 0;
@@ -52,60 +53,60 @@ export function RideScreen({
 
   return (
     <Screen theme={theme}>
-      <Heading title="Rides" subtitle="Requests and trip controls" theme={theme} />
+      <Heading title={t("rides.title")} subtitle={t("rides.subtitle")} theme={theme} />
 
       {ride && isActive ? (
         <Panel theme={theme}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-            <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 17 }}>Current ride</Text>
-            <Badge label={ride.status.replace("_", " ")} theme={theme} tone={statusTone} />
+            <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 17 }}>{t("rides.current")}</Text>
+            <Badge label={t(`rides.status.${ride.status}`)} theme={theme} tone={statusTone} />
           </View>
-          <OfflineMap theme={theme} progress={progress} label={`RIDE · ${ride.id}`} />
+          <OfflineMap theme={theme} progress={progress} label={t("rides.mapLabel")} />
           <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
             <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 14 }}>{ride.passenger.name}</Text>
-            <Text style={{ color: theme.muted, fontFamily: fontFamily.medium, fontSize: 12 }}>★ {ride.passenger.rating.toFixed(1)} · {ride.passenger.maskedPhone}</Text>
+            <Text style={{ color: theme.muted, fontFamily: fontFamily.medium, fontSize: 12 }}>★ {formatNumber(ride.passenger.rating, { maximumFractionDigits: 1 })} · {vehicleCategory(ride.vehicleCategory)} · {ride.passenger.maskedPhone}</Text>
           </View>
           <View style={{ flexDirection: "row", gap: 12 }}>
             <View style={{ flex: 1 }}>
-              <Muted theme={theme}>PICKUP</Muted>
+              <Muted theme={theme}>{t("rides.pickup")}</Muted>
               <Text style={{ color: theme.text, fontFamily: fontFamily.medium, fontSize: 13 }}>{ride.pickup.address}</Text>
             </View>
             <View style={{ flex: 1 }}>
-              <Muted theme={theme}>DESTINATION</Muted>
+              <Muted theme={theme}>{t("rides.destination")}</Muted>
               <Text style={{ color: theme.text, fontFamily: fontFamily.medium, fontSize: 13 }}>{ride.destination.address}</Text>
             </View>
           </View>
           <View style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 8 }}>
-            <Muted theme={theme}>{ride.distanceKm.toFixed(1)} km · {ride.etaMinutes} min est.</Muted>
-            <Text style={{ color: theme.text, fontFamily: fontFamily.bold }}>₹{ride.fare} fare</Text>
+            <Muted theme={theme}>{t("rides.estimatedFare", { distance: formatNumber(ride.distanceKm, { maximumFractionDigits: 1 }), minutes: formatNumber(ride.etaMinutes) })}</Muted>
+            <Text style={{ color: theme.text, fontFamily: fontFamily.bold }}>{t("rides.fare", { amount: formatCurrency(ride.fare) })}</Text>
           </View>
 
           {ride.status === "accepted" ? (
             <>
-              <Muted theme={theme}>Navigate to pickup. Arrival is a simulated state transition.</Muted>
-              <ActionButton label="Mark arrived at pickup" icon="map-marker-check-outline" theme={theme} onPress={() => onAction("arrive")} loading={busy} />
-              <ActionButton label="Cancel ride" icon="close-circle-outline" variant="outline" theme={theme} onPress={() => onAction("cancel", "Traffic delay")} disabled={busy} />
+              <Muted theme={theme}>{t("rides.navigateNotice")}</Muted>
+              <ActionButton label={t("rides.markArrived")} icon="map-marker-check-outline" theme={theme} onPress={() => onAction("arrive")} loading={busy} />
+              <ActionButton label={t("rides.cancel")} icon="close-circle-outline" variant="outline" theme={theme} onPress={() => onAction("cancel", t("rides.reason.traffic"))} disabled={busy} />
             </>
           ) : null}
           {ride.status === "arrived" ? (
             <>
               <Panel theme={theme} style={{ backgroundColor: theme.background }}>
-                <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 14 }}>Passenger contact</Text>
-                <Muted theme={theme}>{ride.passenger.maskedPhone} · No call or message is sent.</Muted>
+                <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 14 }}>{t("rides.passengerContact")}</Text>
+                <Muted theme={theme}>{ride.passenger.maskedPhone} · {t("rides.contactNotice")}</Muted>
                 <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-                  {["I’m at the pickup point", "Please come outside"].map((item) => (
+                  {[t("rides.atPickup"), t("rides.comeOutside")].map((item) => (
                     <ActionButton key={item} label={item} compact variant="outline" theme={theme} onPress={() => onAction("message", item)} disabled={busy} />
                   ))}
                 </View>
               </Panel>
-              <Field label="Passenger trip OTP" theme={theme} value={otp} onChangeText={(value) => setOtp(value.replace(/\D/g, "").slice(0, 4))} placeholder="4-digit OTP" keyboardType="number-pad" maxLength={4} rightLabel="Presentation OTP: 4826" />
-              <ActionButton label="Verify OTP and start trip" icon="shield-check-outline" theme={theme} onPress={() => onAction("start", otp)} loading={busy} />
+              <Field label={t("rides.passengerOtp")} theme={theme} value={otp} onChangeText={(value) => setOtp(value.replace(/\D/g, "").slice(0, 4))} placeholder={t("rides.otpPlaceholder")} keyboardType="number-pad" maxLength={4} rightLabel={t("rides.previewCode", { code: "4826" })} />
+              <ActionButton label={t("rides.verifyStart")} icon="shield-check-outline" theme={theme} onPress={() => onAction("start", otp)} loading={busy} />
               <View style={{ flexDirection: "row", gap: 10 }}>
                 <View style={{ flex: 1 }}>
-                  <ActionButton label="Passenger no-show" compact icon="account-off-outline" variant="outline" theme={theme} onPress={() => onAction("no-show")} disabled={busy} />
+                  <ActionButton label={t("rides.noShow")} compact icon="account-off-outline" variant="outline" theme={theme} onPress={() => onAction("no-show")} disabled={busy} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <ActionButton label="Cancel ride" compact icon="close" variant="outline" theme={theme} onPress={() => onAction("cancel", "Passenger unavailable")} disabled={busy} />
+                  <ActionButton label={t("rides.cancel")} compact icon="close" variant="outline" theme={theme} onPress={() => onAction("cancel", t("rides.reason.passengerUnavailable"))} disabled={busy} />
                 </View>
               </View>
             </>
@@ -114,89 +115,89 @@ export function RideScreen({
             <>
               <View style={{ backgroundColor: theme.background, borderRadius: 12, padding: 14, gap: 8 }}>
                 <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                  <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 15 }}>Trip navigation</Text>
-                  <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 15 }}>{remaining}s</Text>
+                  <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 15 }}>{t("rides.tripNavigation")}</Text>
+                  <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 15 }}>{t("rides.seconds", { count: formatNumber(remaining) })}</Text>
                 </View>
                 <View style={{ height: 8, backgroundColor: theme.border, borderRadius: 10, overflow: "hidden" }}>
                   <View style={{ height: "100%", width: `${progress * 100}%`, backgroundColor: theme.success }} />
                 </View>
-                <Muted theme={theme}>Simulated GPS movement · {Math.round(progress * ride.distanceKm).toFixed(1)} / {ride.distanceKm.toFixed(1)} km · no live location is read.</Muted>
+                <Muted theme={theme}>{t("rides.progressNotice", { progress: formatNumber(Math.round(progress * ride.distanceKm), { maximumFractionDigits: 1 }), distance: formatNumber(ride.distanceKm, { maximumFractionDigits: 1 }) })}</Muted>
               </View>
-              <ActionButton label={remaining ? `Complete trip in ${remaining}s` : "Complete trip"} icon="flag-checkered" theme={theme} onPress={() => onAction("complete")} disabled={busy || remaining > 0} loading={busy} />
+              <ActionButton label={remaining ? t("rides.completeIn", { seconds: formatNumber(remaining) }) : t("rides.completeTrip")} icon="flag-checkered" theme={theme} onPress={() => onAction("complete")} disabled={busy || remaining > 0} loading={busy} />
             </>
           ) : null}
           {ride.status === "payment_pending" ? (
             <>
               <View style={{ alignItems: "center", gap: 5, paddingVertical: 8 }}>
                 <MaterialCommunityIcons name="cash-check" size={35} color={theme.success} />
-                <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 19 }}>Trip complete · ₹{ride.fare}</Text>
-                <Muted theme={theme}>{ride.paymentMethod === "cash" ? "Cash fare · demo confirmation" : "Online payment · demo confirmation"}</Muted>
+                <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 19 }}>{t("rides.tripComplete", { amount: formatCurrency(ride.fare) })}</Text>
+                <Muted theme={theme}>{ride.paymentMethod === "cash" ? t("rides.cashPreview") : t("rides.onlinePreview")}</Muted>
               </View>
-              <ActionButton label="Confirm simulated payment" icon="check-circle-outline" theme={theme} onPress={() => onAction("payment")} loading={busy} />
+              <ActionButton label={t("rides.confirmPayment")} icon="check-circle-outline" theme={theme} onPress={() => onAction("payment")} loading={busy} />
             </>
           ) : null}
         </Panel>
       ) : ride ? (
         <Panel theme={theme}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-            <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 16 }}>Last ride</Text>
-            <Badge label={ride.status.replace("_", " ")} theme={theme} tone={statusTone} />
+            <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 16 }}>{t("rides.lastRide")}</Text>
+            <Badge label={t(`rides.status.${ride.status}`)} theme={theme} tone={statusTone} />
           </View>
           <Muted theme={theme}>{ride.passenger.name} · {ride.pickup.address} to {ride.destination.address}</Muted>
-          <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 18 }}>₹{ride.fare} · {ride.distanceKm.toFixed(1)} km</Text>
+          <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 18 }}>{formatCurrency(ride.fare)} · {formatNumber(ride.distanceKm, { maximumFractionDigits: 1 })} km</Text>
           {ride.status === "completed" ? (
             <>
-              <Muted theme={theme}>Payment confirmed · Your net ₹{ride.driverEarning} · Commission ₹{ride.commission} · Passenger rating: {ride.passengerRating ?? "not rated"}</Muted>
+              <Muted theme={theme}>{t("rides.tripSummary", { net: formatCurrency(ride.driverEarning), commission: formatCurrency(ride.commission), rating: ride.passengerRating ?? t("rides.notRated") })}</Muted>
               <View style={{ flexDirection: "row", gap: 8 }}>
                 {[1, 2, 3, 4, 5].map((value) => (
-                  <ActionButton key={value} label={`${value} ★`} compact variant={ride.passengerRating === value ? "primary" : "outline"} theme={theme} onPress={() => onAction("rate", value)} disabled={busy} />
+                  <ActionButton key={value} label={`${formatNumber(value)} ★`} compact variant={ride.passengerRating === value ? "primary" : "outline"} theme={theme} onPress={() => onAction("rate", value)} disabled={busy} />
                 ))}
               </View>
             </>
           ) : (
-            <Muted theme={theme}>{ride.cancellationReason ?? "This request was closed. No payment was made."}</Muted>
+            <Muted theme={theme}>{ride.cancellationReason ?? t("rides.closedNotice")}</Muted>
           )}
         </Panel>
       ) : (
         <Panel theme={theme}>
-          <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 16 }}>No current ride</Text>
-          <Muted theme={theme}>Start with a scheduled ride or create an incoming request. Both remain on this device.</Muted>
-          <ActionButton label="New ride request" icon="bell-ring-outline" theme={theme} onPress={onRequest} disabled={!state.isOnline || busy} loading={busy} />
+          <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 16 }}>{t("rides.noCurrent")}</Text>
+          <Muted theme={theme}>{t("rides.noRideNotice")}</Muted>
+          <ActionButton label={t("rides.newRequest")} icon="bell-ring-outline" theme={theme} onPress={onRequest} disabled={!state.isOnline || busy} loading={busy} />
         </Panel>
       )}
 
       <Panel theme={theme}>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-          <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 16 }}>Scheduled rides</Text>
-          <ActionButton label="Add" icon="calendar-plus" compact variant="outline" theme={theme} onPress={onSchedule} loading={busy} />
+          <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 16 }}>{t("rides.scheduled")}</Text>
+          <ActionButton label={t("rides.add")} icon="calendar-plus" compact variant="outline" theme={theme} onPress={onSchedule} loading={busy} />
         </View>
         {state.scheduledRides.length ? state.scheduledRides.map((scheduled) => (
           <View key={scheduled.id} style={{ borderTopWidth: 1, borderTopColor: theme.border, paddingTop: 10, gap: 6 }}>
             <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-              <Text style={{ color: theme.text, fontFamily: fontFamily.bold }}>{scheduled.label}</Text>
-              <Badge label={scheduled.status} theme={theme} tone={scheduled.status === "dispatched" ? "success" : "neutral"} />
+              <Text style={{ color: theme.text, fontFamily: fontFamily.bold }}>{scheduled.label === "Tomorrow · 9:00 AM" ? t("rides.scheduledFor") : scheduled.label}</Text>
+              <Badge label={t(`common.status.${scheduled.status}`)} theme={theme} tone={scheduled.status === "dispatched" ? "success" : "neutral"} />
             </View>
-            <Muted theme={theme}>{scheduled.pickup} → {scheduled.destination} · ₹{scheduled.estimatedFare} est.</Muted>
-            {scheduled.status === "scheduled" ? <ActionButton label="Dispatch scheduled demo" compact variant="dark" theme={theme} onPress={() => onDispatch(scheduled.id)} loading={busy} /> : null}
+            <Muted theme={theme}>{scheduled.pickup} → {scheduled.destination} · {formatCurrency(scheduled.estimatedFare)}</Muted>
+            {scheduled.status === "scheduled" ? <ActionButton label={t("rides.dispatch")} compact variant="dark" theme={theme} onPress={() => onDispatch(scheduled.id)} loading={busy} /> : null}
           </View>
-        )) : <Muted theme={theme}>No scheduled rides yet.</Muted>}
+        )) : <Muted theme={theme}>{t("rides.noScheduled")}</Muted>}
       </Panel>
 
       <Panel theme={theme}>
-        <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 16 }}>Ride history</Text>
+        <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 16 }}>{t("rides.history")}</Text>
         {state.rideHistory.slice(0, 8).map((item) => (
           <View key={item.id} style={{ flexDirection: "row", alignItems: "center", gap: 10, borderTopWidth: 1, borderTopColor: theme.border, paddingTop: 10 }}>
             <MaterialCommunityIcons name={item.status === "completed" ? "check-circle-outline" : "close-circle-outline"} size={21} color={item.status === "completed" ? theme.success : theme.muted} />
             <View style={{ flex: 1 }}>
-              <Text style={{ color: theme.text, fontFamily: fontFamily.medium, fontSize: 13 }}>{item.passenger.name} · {item.status.replace("_", " ")}</Text>
-              <Muted theme={theme}>{new Date(item.requestedAt).toLocaleString()} · {item.distanceKm.toFixed(1)} km</Muted>
+              <Text style={{ color: theme.text, fontFamily: fontFamily.medium, fontSize: 13 }}>{item.passenger.name} · {t(`rides.status.${item.status}`)}</Text>
+              <Muted theme={theme}>{formatDateTime(item.requestedAt)} · {formatNumber(item.distanceKm, { maximumFractionDigits: 1 })} km</Muted>
             </View>
-            <Text style={{ color: theme.text, fontFamily: fontFamily.bold }}>₹{item.fare}</Text>
+            <Text style={{ color: theme.text, fontFamily: fontFamily.bold }}>{formatCurrency(item.fare)}</Text>
           </View>
         ))}
       </Panel>
       <Text style={{ color: theme.muted, textAlign: "center", fontFamily: fontFamily.regular, fontSize: 11 }}>
-        Ride, passenger, GPS, fare, messages and payments shown here are simulated.
+        {t("rides.disclosure")}
       </Text>
     </Screen>
   );

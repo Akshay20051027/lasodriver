@@ -26,7 +26,7 @@ const config: ExpoConfig = {
     ],
     adaptiveIcon: {
       foregroundImage: "./assets/icons/driver-adaptive-icon.png",
-      backgroundColor: "#0B2B57",
+      backgroundColor: "#FFFFFF",
     },
   },
   plugins: [
@@ -36,7 +36,7 @@ const config: ExpoConfig = {
     [
       "expo-splash-screen",
       {
-        backgroundColor: "#0B2B57",
+        backgroundColor: "#FFFFFF",
         image: "./assets/icons/driver-splash-icon.png",
         imageWidth: 180,
         resizeMode: "contain",

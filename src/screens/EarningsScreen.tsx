@@ -5,6 +5,7 @@ import { ActionButton, Badge, Field, Heading, Muted, Panel, Screen } from "../co
 import { fontFamily, ThemeTokens } from "../theme/tokens";
 import { DriverState } from "../simulation/types";
 import { getEarningsForPeriod } from "../simulation/DriverSimulationService";
+import { useLocalization } from "../localization";
 
 type Period = "today" | "week" | "month";
 
@@ -23,18 +24,21 @@ export function EarningsScreen({
   onSettle: (id: string) => void;
   onExport: (statement: string) => void;
 }) {
+  const { t, formatCurrency, formatNumber, formatDateTime, vehicleCategory } = useLocalization();
   const [period, setPeriod] = useState<Period>("today");
   const [amount, setAmount] = useState("");
   const totals = getEarningsForPeriod(state.rideHistory, period, Date.now(), state.transactions);
   const periodHours = { today: 24, week: 24 * 7, month: 24 * 30 };
   const cutoff = Date.now() - periodHours[period] * 60 * 60 * 1000;
+  const periodLabel =
+    period === "today" ? t("earnings.today") : period === "week" ? t("earnings.week") : t("earnings.month");
   const escapeCsv = (value: string | number) => `"${String(value).replace(/"/g, '""')}"`;
   const csvStatement = [
-    ["Period", period],
-    ["Generated", new Date().toISOString()],
-    ["Demo data", "For demonstration only; not real earnings"],
+    [t("csv.period"), periodLabel],
+    [t("csv.generated"), new Date().toISOString()],
+    [t("csv.preview"), "true"],
     [],
-    ["Ride ID", "Date", "Passenger", "Pickup", "Destination", "Vehicle", "Distance km", "Gross fare INR", "Commission INR", "Incentive INR", "Net earning INR", "Payment status"],
+    [t("csv.rideId"), t("csv.date"), t("csv.passenger"), t("csv.pickup"), t("csv.destination"), t("csv.vehicle"), t("csv.distance"), t("csv.gross"), t("csv.commission"), t("csv.incentive"), t("csv.net"), t("csv.paymentStatus")],
     ...state.rideHistory
       .filter((ride) => ride.status === "completed" && (ride.completedAt ?? ride.requestedAt) >= cutoff)
       .map((ride) => [
@@ -43,7 +47,7 @@ export function EarningsScreen({
         ride.passenger.name,
         ride.pickup.address,
         ride.destination.address,
-        ride.vehicleCategory,
+        vehicleCategory(ride.vehicleCategory),
         ride.distanceKm.toFixed(1),
         ride.fare,
         ride.commission,
@@ -56,7 +60,7 @@ export function EarningsScreen({
       .map((transaction) => [
         transaction.id,
         new Date(transaction.createdAt).toISOString(),
-        "Demo target bonus",
+        t("csv.targetBonus"),
         "",
         "",
         "",
@@ -67,58 +71,58 @@ export function EarningsScreen({
         transaction.amount,
         transaction.status,
       ]),
-    ["TOTAL", "", "", "", "", "", "", totals.gross, totals.commission, totals.incentives, totals.net, ""],
+    [t("csv.total"), "", "", "", "", "", "", totals.gross, totals.commission, totals.incentives, totals.net, ""],
   ]
     .map((row) => row.map(escapeCsv).join(","))
     .join("\r\n");
 
   return (
     <Screen theme={theme}>
-      <Heading title="Earnings & wallet" subtitle="Today’s trip income and payout activity" theme={theme} />
+      <Heading title={t("earnings.title")} subtitle={t("earnings.subtitle")} theme={theme} />
       <Panel theme={theme} style={{ backgroundColor: theme.navy }}>
-        <Text style={{ color: "#CBD5E1", fontFamily: fontFamily.medium, fontSize: 13 }}>Wallet balance</Text>
-        <Text style={{ color: "#FFFFFF", fontFamily: fontFamily.bold, fontSize: 32 }}>₹{state.walletBalance}</Text>
-        <Badge label="NOT REAL MONEY" theme={theme} tone="warning" />
+        <Text style={{ color: "#CBD5E1", fontFamily: fontFamily.medium, fontSize: 13 }}>{t("earnings.wallet")}</Text>
+        <Text style={{ color: "#FFFFFF", fontFamily: fontFamily.bold, fontSize: 32 }}>{formatCurrency(state.walletBalance)}</Text>
+        <Badge label={t("earnings.previewOnly")} theme={theme} tone="warning" />
       </Panel>
 
       <Panel theme={theme}>
         <View style={{ flexDirection: "row", gap: 8 }}>
           {(["today", "week", "month"] as const).map((value) => (
             <View key={value} style={{ flex: 1 }}>
-              <ActionButton label={value === "today" ? "Today" : value === "week" ? "7 days" : "30 days"} compact variant={period === value ? "primary" : "outline"} theme={theme} onPress={() => setPeriod(value)} />
+              <ActionButton label={value === "today" ? t("earnings.today") : value === "week" ? t("earnings.sevenDays") : t("earnings.thirtyDays")} compact variant={period === value ? "primary" : "outline"} theme={theme} onPress={() => setPeriod(value)} />
             </View>
           ))}
         </View>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
           <View style={{ flex: 1 }}>
-            <Muted theme={theme}>Net earnings</Muted>
-            <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 28 }}>₹{totals.net}</Text>
+            <Muted theme={theme}>{t("earnings.net")}</Muted>
+            <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 28 }}>{formatCurrency(totals.net)}</Text>
           </View>
-          <Badge label={`${totals.count} trips`} theme={theme} tone="success" />
+          <Badge label={t("earnings.trips", { count: formatNumber(totals.count) })} theme={theme} tone="success" />
         </View>
         <View style={{ gap: 9 }}>
-          <BreakdownRow label="Gross ride fares" value={totals.gross} theme={theme} />
-          <BreakdownRow label="Platform commission (20%)" value={-totals.commission} theme={theme} negative />
-          <BreakdownRow label="Incentives and bonuses" value={totals.incentives} theme={theme} />
+          <BreakdownRow label={t("earnings.gross")} value={totals.gross} theme={theme} formatCurrency={formatCurrency} />
+          <BreakdownRow label={t("earnings.commission")} value={-totals.commission} theme={theme} negative formatCurrency={formatCurrency} />
+          <BreakdownRow label={t("earnings.incentives")} value={totals.incentives} theme={theme} formatCurrency={formatCurrency} />
           <View style={{ borderTopWidth: 1, borderColor: theme.border, paddingTop: 9 }}>
-            <BreakdownRow label="Your net" value={totals.net} theme={theme} strong />
+            <BreakdownRow label={t("earnings.yourNet")} value={totals.net} theme={theme} strong formatCurrency={formatCurrency} />
           </View>
         </View>
       </Panel>
 
       <Panel theme={theme}>
-        <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 17 }}>Request a demo payout</Text>
-        <Muted theme={theme}>Minimum ₹100. This only records a local pending transaction. No bank transfer is made.</Muted>
-        <Field label="Amount (₹)" theme={theme} value={amount} onChangeText={setAmount} placeholder="100" keyboardType="numeric" />
-        <ActionButton label="Create simulated payout" icon="bank-transfer" theme={theme} onPress={() => onWithdraw(Number(amount))} loading={busy} />
-        <Muted theme={theme}>Sample bank ending {state.profile.bankAccountLastFour} · no banking credentials are stored.</Muted>
+        <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 17 }}>{t("earnings.requestPayout")}</Text>
+        <Muted theme={theme}>{t("earnings.minimumPayout", { amount: formatCurrency(100) })}</Muted>
+        <Field label={t("earnings.amount", { currency: "₹" })} theme={theme} value={amount} onChangeText={setAmount} placeholder={t("earnings.amountPlaceholder")} keyboardType="numeric" />
+        <ActionButton label={t("earnings.createPayout")} icon="bank-transfer" theme={theme} onPress={() => onWithdraw(Number(amount))} loading={busy} />
+        <Muted theme={theme}>{t("earnings.sampleAccount", { digits: state.profile.bankAccountLastFour })}</Muted>
       </Panel>
 
-      <ActionButton label="Export earnings CSV" icon="file-download-outline" variant="outline" theme={theme} onPress={() => onExport(csvStatement)} />
-      <Muted theme={theme}>Creates a CSV file and opens the system share sheet, where it can be saved or shared.</Muted>
+      <ActionButton label={t("earnings.exportCsv")} icon="file-download-outline" variant="outline" theme={theme} onPress={() => onExport(csvStatement)} />
+      <Muted theme={theme}>{t("earnings.csvNotice")}</Muted>
 
       <Panel theme={theme}>
-        <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 17 }}>Transactions</Text>
+        <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 17 }}>{t("earnings.transactions")}</Text>
         {state.transactions.length ? state.transactions.slice(0, 20).map((transaction) => (
           <View key={transaction.id} style={{ borderTopWidth: 1, borderColor: theme.border, paddingTop: 10, flexDirection: "row", gap: 10, alignItems: "center" }}>
             <MaterialCommunityIcons
@@ -127,33 +131,33 @@ export function EarningsScreen({
               color={transaction.kind === "withdrawal" ? theme.warning : theme.success}
             />
             <View style={{ flex: 1 }}>
-              <Text style={{ color: theme.text, fontFamily: fontFamily.medium, fontSize: 13 }}>{transaction.title}</Text>
-              <Muted theme={theme}>{new Date(transaction.createdAt).toLocaleString()} · {transaction.kind.replace("_", " ")}</Muted>
+              <Text style={{ color: theme.text, fontFamily: fontFamily.medium, fontSize: 13 }}>{transaction.kind === "ride_earning" ? t("earnings.transaction.ride") : transaction.kind === "withdrawal" ? t("earnings.transaction.payout") : t("earnings.transaction.incentive")}</Text>
+              <Muted theme={theme}>{formatDateTime(transaction.createdAt)}</Muted>
             </View>
             <View style={{ alignItems: "flex-end", gap: 3 }}>
               <Text style={{ color: transaction.amount < 0 ? theme.error : theme.text, fontFamily: fontFamily.bold }}>
-                {transaction.amount < 0 ? "−" : "+"}₹{Math.abs(transaction.amount)}
+                {transaction.amount < 0 ? "−" : "+"}{formatCurrency(Math.abs(transaction.amount))}
               </Text>
-              <Badge label={transaction.status} theme={theme} tone={transaction.status === "paid" ? "success" : "warning"} />
+              <Badge label={t(`common.status.${transaction.status === "rejected" ? "cancelled" : transaction.status}`)} theme={theme} tone={transaction.status === "paid" ? "success" : "warning"} />
             </View>
             {transaction.kind === "withdrawal" && transaction.status === "processing" ? (
-              <ActionButton label="Settle demo" compact variant="outline" theme={theme} onPress={() => onSettle(transaction.id)} loading={busy} />
+              <ActionButton label={t("earnings.settle")} compact variant="outline" theme={theme} onPress={() => onSettle(transaction.id)} loading={busy} />
             ) : null}
           </View>
-        )) : <Muted theme={theme}>No transactions yet.</Muted>}
+        )) : <Muted theme={theme}>{t("earnings.noTransactions")}</Muted>}
       </Panel>
       <Text style={{ color: theme.muted, textAlign: "center", fontFamily: fontFamily.regular, fontSize: 11 }}>
-        Every earning, deduction, incentive and payout is simulated.
+        {t("earnings.disclosure")}
       </Text>
     </Screen>
   );
 }
 
-function BreakdownRow({ label, value, theme, negative = false, strong = false }: { label: string; value: number; theme: ThemeTokens; negative?: boolean; strong?: boolean }) {
+function BreakdownRow({ label, value, theme, negative = false, strong = false, formatCurrency }: { label: string; value: number; theme: ThemeTokens; negative?: boolean; strong?: boolean; formatCurrency: (value: number) => string }) {
   return (
     <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
       <Text style={{ color: theme.muted, fontFamily: strong ? fontFamily.bold : fontFamily.regular, fontSize: 13 }}>{label}</Text>
-      <Text style={{ color: negative ? theme.error : theme.text, fontFamily: fontFamily.bold, fontSize: 13 }}>{negative ? "−" : ""}₹{Math.abs(value)}</Text>
+      <Text style={{ color: negative ? theme.error : theme.text, fontFamily: fontFamily.bold, fontSize: 13 }}>{negative ? "−" : ""}{formatCurrency(Math.abs(value))}</Text>
     </View>
   );
 }

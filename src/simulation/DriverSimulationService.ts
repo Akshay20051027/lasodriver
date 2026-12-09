@@ -13,6 +13,7 @@ import {
   USER_RIDE_STATUS,
   VehicleCategory,
 } from "./types";
+import { normalizeLanguage } from "../localization";
 
 const STORAGE_KEY = "lasso.driver.simulation.v1";
 const DEFAULT_LATENCY_MS = 220;
@@ -123,7 +124,7 @@ const makeSeedRide = (
     startedAt: requestedAt,
     completedAt: requestedAt + 20 * 60 * 1000,
     durationSeconds: 1200,
-    passenger: { name: "Demo passenger", rating: 4.8, maskedPhone: "•••• •• 0000" },
+    passenger: { name: "Passenger", rating: 4.8, maskedPhone: "•••• •• 0000" },
     pickup: { address: "C-Scheme, Jaipur", coordinates: DEFAULT_CENTER },
     destination: {
       address: destination,
@@ -169,8 +170,8 @@ export const createInitialState = (): DriverState => {
         vehiclePhotos: true,
       },
       vehicleCategory: "LaSO Mini",
-      vehicleModel: "Swift Dzire · Demo",
-      registrationNumber: "RJ-14-DEMO",
+      vehicleModel: "Swift Dzire",
+      registrationNumber: "RJ-14-XXXX",
       bankAccountLastFour: "0000",
     },
     isOnline: false,
@@ -200,7 +201,7 @@ export const createInitialState = (): DriverState => {
     settings: {
       darkMode: false,
       themePreference: "system",
-      language: "English",
+      language: "en",
       latencyMs: DEFAULT_LATENCY_MS,
       scenario: "normal",
     },
@@ -294,13 +295,17 @@ export const DriverSimulationService = {
   async load(): Promise<DriverState> {
     const raw = await AsyncStorage.getItem(STORAGE_KEY);
     if (!raw) return createInitialState();
+    let loadedState: DriverState;
+    let migrateLanguage = false;
     try {
       const saved = JSON.parse(raw) as Partial<DriverState>;
       const initial = createInitialState();
       if (!saved.profile || !saved.settings || !Array.isArray(saved.rideHistory)) {
         throw new Error("Stored profile is missing required fields.");
       }
-      return {
+      const language = normalizeLanguage(saved.settings.language);
+      migrateLanguage = saved.settings.language !== language;
+      loadedState = {
         ...initial,
         ...saved,
         profile: {
@@ -311,7 +316,11 @@ export const DriverSimulationService = {
             ...saved.profile.documents,
           },
         },
-        settings: { ...initial.settings, ...saved.settings },
+        settings: {
+          ...initial.settings,
+          ...saved.settings,
+          language,
+        },
         rideHistory: saved.rideHistory,
         scheduledRides: Array.isArray(saved.scheduledRides) ? saved.scheduledRides : [],
         transactions: Array.isArray(saved.transactions) ? saved.transactions : [],
@@ -321,6 +330,7 @@ export const DriverSimulationService = {
     } catch (error) {
       throw new Error(`Saved driver demo data is invalid: ${String(error)}`);
     }
+    return migrateLanguage ? persist(loadedState) : loadedState;
   },
 
   async reset(): Promise<DriverState> {

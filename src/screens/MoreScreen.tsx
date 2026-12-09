@@ -17,6 +17,7 @@ import {
   DriverState,
   VehicleCategory,
 } from "../simulation/types";
+import { TranslationKey, useLocalization } from "../localization";
 
 type MorePage =
   | "menu"
@@ -34,6 +35,20 @@ type AccountMenuRow = {
   page?: NavigationPage;
   action?: () => void;
   badge?: string;
+};
+const notificationKeys: Record<string, [TranslationKey, TranslationKey]> = {
+  "Welcome to LaSO Driver": ["notifications.welcome.title", "notifications.welcome.message"],
+  "New ride request": ["notifications.newRide.title", "notifications.newRide.message"],
+  "Earning added": ["notifications.earning.title", "notifications.earning.message"],
+  "Daily target achieved": ["notifications.target.title", "notifications.target.message"],
+  "Demo application submitted": ["notifications.registration.title", "notifications.registration.message"],
+  "Demo profile approved": ["notifications.approved.title", "notifications.approved.message"],
+  "Demo profile needs changes": ["notifications.changes.title", "notifications.changes.message"],
+  "Demo ride scheduled": ["notifications.scheduled.title", "notifications.scheduled.message"],
+  "Demo payout requested": ["notifications.payout.title", "notifications.payout.message"],
+  "Demo message sent": ["notifications.message.title", "notifications.message.body"],
+  "Demo support request saved": ["notifications.support.title", "notifications.support.message"],
+  "Safety demonstration": ["notifications.safety.title", "notifications.safety.message"],
 };
 
 const supportCategories = ["Ride issue", "Payout question", "Profile and documents", "Safety"];
@@ -239,8 +254,96 @@ export function MoreScreen({
   const [category, setCategory] = useState(supportCategories[0]);
   const [message, setMessage] = useState("");
 
-  const language = state.settings.language === "Hindi" ? "Hindi" : "English";
-  const t = copy[language];
+  const { language, t: tr, formatDateTime, formatNumber, formatCurrency, vehicleCategory: localizeVehicle } = useLocalization();
+  const copyKeys: Partial<Record<keyof typeof copy.English, TranslationKey>> = {
+    title: "account.title",
+    subtitle: "account.subtitle",
+    account: "account.section",
+    preferences: "account.preferencesSupport",
+    session: "account.session",
+    driverProfile: "account.profile",
+    profileDescription: "account.profileDescription",
+    vehicleDetails: "account.vehicle",
+    vehicleDescription: "account.vehicleDescription",
+    documents: "account.documents",
+    documentsDescription: "account.documentsDescription",
+    notifications: "account.notifications",
+    notificationsDescription: "account.notificationsDescription",
+    preferencesItem: "account.preferences",
+    preferencesDescription: "account.preferencesDescription",
+    support: "account.support",
+    supportDescription: "account.supportDescription",
+    safety: "account.safety",
+    safetyDescription: "account.safetyDescription",
+    logout: "account.logout",
+    logoutDescription: "account.logoutDescription",
+    logoutTitle: "account.logoutTitle",
+    logoutMessage: "account.logoutMessage",
+    cancel: "common.cancel",
+    profilePage: "account.profile",
+    vehiclePage: "account.vehicle",
+    notificationsPage: "account.notifications",
+    preferencesPage: "account.preferences",
+    supportPage: "account.support",
+    safetyPage: "account.safety",
+    back: "common.back",
+    name: "account.fullName",
+    city: "account.city",
+    save: "common.saveChanges",
+    saveProfile: "account.profileSaved",
+    vehicleType: "account.vehicleType",
+    model: "account.vehicleModel",
+    registration: "account.registrationNumber",
+    saveVehicle: "account.saveVehicle",
+    performance: "account.performance",
+    rating: "account.rating",
+    completedRides: "account.completedRides",
+    acceptanceRate: "account.acceptanceRate",
+    cancellationRate: "account.cancellationRate",
+    registrationStatus: "account.registrationStatus",
+    phoneEnding: "account.phoneEnding",
+    unread: "common.unread.one",
+    markRead: "account.markRead",
+    noNotifications: "account.noNotifications",
+    storedOnDevice: "account.storedOnDevice",
+    appearance: "account.appearance",
+    themeSaved: "account.themeSaved",
+    system: "account.system",
+    light: "account.light",
+    dark: "account.dark",
+    language: "account.language",
+    english: "account.english",
+    hindi: "account.hindi",
+    supportNotice: "account.supportNotice",
+    issueDetails: "account.issueDetails",
+    issuePlaceholder: "account.issuePlaceholder",
+    saveRequest: "account.saveRequest",
+    supportHistory: "account.supportHistory",
+    noSupport: "account.noSupport",
+    safetyNotice: "account.safetyNotice",
+    safetyAction: "account.safetyAction",
+    settingsNotice: "account.settingsNotice",
+    documentsAction: "account.documentsAction",
+    footer: "account.footer",
+  };
+  const t = new Proxy(copy.English, {
+    get(target, property: keyof typeof copy.English) {
+      if (property === "supportCategories") {
+        return [
+          tr("account.category.ride"),
+          tr("account.category.payout"),
+          tr("account.category.profile"),
+          tr("account.category.safety"),
+        ];
+      }
+      const key = copyKeys[property];
+      return key ? tr(key) : target[property];
+    },
+  });
+  const supportCategoryLabel = (value: string) => {
+    const index = supportCategories.indexOf(value);
+    return index >= 0 ? t.supportCategories[index] : value;
+  };
   const back = () => setPage("menu");
   const pageTitle: Partial<Record<MorePage, string>> = {
     profile: t.profilePage,
@@ -252,12 +355,12 @@ export function MoreScreen({
   };
   const registrationStatus =
     state.profile.registrationStatus === "approved"
-      ? t.statusApproved
+      ? tr("common.status.approved")
       : state.profile.registrationStatus === "pending"
-        ? t.statusPending
+        ? tr("common.status.pending")
         : state.profile.registrationStatus === "rejected"
-          ? t.statusRejected
-          : t.statusProgress;
+          ? tr("common.status.changesRequested")
+          : tr("common.status.inProgress");
 
   const confirmLogout = () => {
     Alert.alert(t.logoutTitle, t.logoutMessage, [
@@ -268,7 +371,7 @@ export function MoreScreen({
 
   if (page !== "menu") {
     return (
-      <Screen theme={theme} contentStyle={{ paddingTop: spacing.md, paddingBottom: 116 }}>
+      <Screen theme={theme} contentStyle={{ paddingTop: spacing.lg, paddingBottom: 116 }}>
         <Heading
           title={pageTitle[page] ?? t.title}
           theme={theme}
@@ -329,10 +432,10 @@ export function MoreScreen({
               <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 17 }}>
                 {t.performance}
               </Text>
-              <ProfileRow label={t.rating} value={`★ ${state.profile.rating.toFixed(2)}`} theme={theme} />
-              <ProfileRow label={t.completedRides} value={`${state.profile.completedRides}`} theme={theme} />
-              <ProfileRow label={t.acceptanceRate} value={`${state.profile.acceptanceRate}%`} theme={theme} />
-              <ProfileRow label={t.cancellationRate} value={`${state.profile.cancellationRate}%`} theme={theme} />
+              <ProfileRow label={t.rating} value={`★ ${formatNumber(state.profile.rating, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`} theme={theme} />
+              <ProfileRow label={t.completedRides} value={formatNumber(state.profile.completedRides)} theme={theme} />
+              <ProfileRow label={t.acceptanceRate} value={`${formatNumber(state.profile.acceptanceRate)}%`} theme={theme} />
+              <ProfileRow label={t.cancellationRate} value={`${formatNumber(state.profile.cancellationRate)}%`} theme={theme} />
               <ProfileRow label={t.registrationStatus} value={registrationStatus} theme={theme} />
             </Panel>
           </>
@@ -347,7 +450,7 @@ export function MoreScreen({
               {vehicleCategories.map((item) => (
                 <OptionChip
                   key={item}
-                  label={item}
+                  label={localizeVehicle(item)}
                   selected={vehicleCategory === item}
                   theme={theme}
                   onPress={() => setVehicleCategory(item)}
@@ -389,6 +492,24 @@ export function MoreScreen({
             <Muted theme={theme}>{t.storedOnDevice}</Muted>
             {state.notifications.length ? (
               state.notifications.map((item) => (
+                (() => {
+                  const keys = notificationKeys[item.title];
+                  const amountValue = item.message.match(/₹([\d,]+)/)?.[1];
+                  const amount = amountValue
+                    ? formatCurrency(Number(amountValue.replace(/,/g, "")))
+                    : "";
+                  const scheduledTime = item.message.split(";")[0];
+                  const passengerMessage = item.message.match(/^Local preview to (.+): (.*)$/);
+                  const title = keys ? tr(keys[0]) : item.title;
+                  const message = keys
+                    ? tr(keys[1], {
+                        amount,
+                        time: scheduledTime,
+                        name: passengerMessage?.[1] ?? "passenger",
+                        message: passengerMessage?.[2] ?? item.message,
+                      })
+                    : item.message;
+                  return (
                 <View
                   key={item.id}
                   style={{
@@ -406,16 +527,16 @@ export function MoreScreen({
                   />
                   <View style={{ flex: 1, gap: 4 }}>
                     <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 14 }}>
-                      {item.title}
+                      {title}
                     </Text>
-                    <Muted theme={theme}>{item.message}</Muted>
+                    <Muted theme={theme}>{message}</Muted>
                     <Text style={{ color: theme.muted, fontFamily: fontFamily.regular, fontSize: 12 }}>
-                      {new Date(item.createdAt).toLocaleString(
-                        language === "Hindi" ? "hi-IN" : "en-IN",
-                      )}
+                      {formatDateTime(item.createdAt)}
                     </Text>
                   </View>
                 </View>
+                  );
+                })()
               ))
             ) : (
               <Muted theme={theme}>{t.noNotifications}</Muted>
@@ -460,19 +581,23 @@ export function MoreScreen({
               <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 17, marginTop: 8 }}>
                 {t.language}
               </Text>
-              <View style={{ flexDirection: "row", gap: spacing.sm }}>
-                <OptionChip
-                  label={t.english}
-                  selected={state.settings.language === "English"}
-                  theme={theme}
-                  onPress={() => onUpdateSettings({ language: "English" })}
-                />
-                <OptionChip
-                  label={t.hindi}
-                  selected={state.settings.language === "Hindi"}
-                  theme={theme}
-                  onPress={() => onUpdateSettings({ language: "Hindi" })}
-                />
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
+                {([
+                  ["en", t.english],
+                  ["te", tr("account.telugu")],
+                  ["hi", t.hindi],
+                  ["ta", tr("account.tamil")],
+                  ["kn", tr("account.kannada")],
+                ] as const).map(([code, label]) => (
+                  <OptionChip
+                    key={code}
+                    label={label}
+                    selected={language === code}
+                    theme={theme}
+                    minWidth={88}
+                    onPress={() => onUpdateSettings({ language: code })}
+                  />
+                ))}
               </View>
               <Muted theme={theme}>{t.settingsNotice}</Muted>
             </Panel>
@@ -524,7 +649,7 @@ export function MoreScreen({
                     style={{ borderTopWidth: 1, borderColor: theme.border, paddingTop: 12, gap: 4 }}
                   >
                     <Text style={{ color: theme.text, fontFamily: fontFamily.medium }}>
-                      {ticket.category} · {ticket.status}
+                      {supportCategoryLabel(ticket.category)} · {tr("account.supportReceived")}
                     </Text>
                     <Muted theme={theme}>{ticket.message}</Muted>
                   </View>
@@ -581,10 +706,12 @@ export function MoreScreen({
         },
         {
           title: t.notifications,
-          description: unreadCount ? `${unreadCount} ${t.unread}` : t.notificationsDescription,
+          description: unreadCount
+            ? tr("common.unread.one", { count: unreadCount })
+            : t.notificationsDescription,
           icon: "bell-outline",
           page: "notifications",
-          badge: unreadCount ? String(unreadCount) : undefined,
+          badge: unreadCount ? formatNumber(unreadCount) : undefined,
         },
       ],
     },
@@ -614,7 +741,7 @@ export function MoreScreen({
   ];
 
   return (
-    <Screen theme={theme} contentStyle={{ paddingTop: spacing.md, paddingBottom: 116 }}>
+    <Screen theme={theme} contentStyle={{ paddingTop: spacing.lg, paddingBottom: 116 }}>
       <Heading title={t.title} subtitle={t.subtitle} theme={theme} />
 
       <Panel theme={theme} style={{ padding: spacing.md }}>
@@ -636,7 +763,7 @@ export function MoreScreen({
               {state.profile.name}
             </Text>
             <Muted theme={theme}>
-              {state.profile.city} · ★ {state.profile.rating.toFixed(2)}
+              {state.profile.city} · ★ {formatNumber(state.profile.rating, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </Muted>
           </View>
           <Badge
@@ -722,7 +849,7 @@ export function MoreScreen({
           marginTop: spacing.xs,
         }}
       >
-        {t.footer} {appVersion}
+        {tr("account.footer", { version: appVersion })}
       </Text>
     </Screen>
   );
@@ -793,11 +920,13 @@ function OptionChip({
   label,
   selected,
   theme,
+  minWidth,
   onPress,
 }: {
   label: string;
   selected: boolean;
   theme: ThemeTokens;
+  minWidth?: number;
   onPress: () => void;
 }) {
   return (
@@ -807,6 +936,7 @@ function OptionChip({
       onPress={onPress}
       style={({ pressed }) => ({
         flex: 1,
+        minWidth,
         minHeight: 48,
         borderWidth: 1,
         borderColor: selected ? theme.selection.foreground : theme.border,

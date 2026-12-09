@@ -279,9 +279,9 @@ export function MetricCard({
         },
       ]}
     >
-      <MaterialCommunityIcons name={icon} size={20} color={theme.navy} />
-      <Text style={[styles.metricValue, { color: accent ? theme.navy : theme.text }]}>{value}</Text>
-      <Text style={[styles.metricLabel, { color: accent ? "#263246" : theme.muted }]}>{label}</Text>
+      <MaterialCommunityIcons name={icon} size={20} color={accent ? theme.onPrimary : theme.text} />
+      <Text style={[styles.metricValue, { color: accent ? theme.onPrimary : theme.text }]}>{value}</Text>
+      <Text style={[styles.metricLabel, { color: accent ? theme.onPrimary : theme.muted }]}>{label}</Text>
     </View>
   );
 }
@@ -293,7 +293,7 @@ export function Divider({ theme }: { theme: ThemeTokens }) {
 const styles = StyleSheet.create({
   screenContent: {
     paddingHorizontal: spacing.md,
-    paddingTop: spacing.md,
+    paddingTop: spacing.lg,
     paddingBottom: 116,
     gap: spacing.md,
   },

@@ -18,7 +18,7 @@ These are not real authentication, identity verification, dispatch, live navigat
 
 ## Account preferences
 
-Account & settings supports persisted System/Light/Dark appearance and English/Hindi localization for that screen. Language selection changes that interface immediately. Other application screens are currently presented in English.
+Account & settings supports persisted System/Light/Dark appearance and English, Telugu, Hindi, Tamil, and Kannada across the application. Language selection is persisted on this device and updates visible interface copy, numeric, currency, and date formatting. Older saved `"English"` and `"Hindi"` preferences are migrated to the corresponding locale codes when the app loads.
 
 Development-only simulation controls are available from the React Native developer menu in debug builds. They are kept outside the driver's Account & settings and standard tab navigation, and are not included in release builds.
 

@@ -11,6 +11,7 @@
     "android:release": "cd android && gradlew.bat assembleRelease",
     "bundle:android": "cd android && gradlew.bat bundleRelease",
     "typecheck": "tsc --noEmit",
+    "check:locales": "node scripts/check-locales.cjs",
     "android": "expo run:android",
     "ios": "expo run:ios"
   },

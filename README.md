@@ -46,7 +46,11 @@ Local simulation data is persisted with AsyncStorage. In development builds, the
 
 ## Account and settings
 
-The Account & settings screen groups driver profile, vehicle details, registration documents, notifications, appearance, language, support, safety information, and session controls. Account and settings copy is available in English and Hindi; the selection is applied immediately and persisted on this device. Theme choices are System, Light, and Dark. Version text comes from the Expo application configuration.
+The Account & settings screen groups driver profile, vehicle details, registration documents, notifications, appearance, language, support, safety information, and session controls. English, Telugu, Hindi, Tamil, and Kannada are available; the selected language is persisted on this device and shared throughout the application. Theme choices are System, Light, and Dark. Version text comes from the Expo application configuration.
+
+Localization resources are in `src/localization/locales/`. Keep the same keys and `{placeholder}` names in every locale. Add a key to `en.json`, then translate it in `te.json`, `hi.json`, `ta.json`, and `kn.json`. The provider in `src/localization/index.tsx` owns locale selection, text interpolation, and localized number, currency, and date formatting. Run `npm run check:locales` to verify key and placeholder parity, and `npm run typecheck` to check call sites.
+
+The official LaSO wordmark supplied for the Driver App is used in the sign-in screen, splash screen, and launcher assets. Update the source artwork in `assets/brand/laso-logo.png` and regenerate the Expo and Android launcher derivatives together when the brand asset changes.
 
 Support requests, safety controls, identity/document review, and all transaction or payout details remain local simulations. Review [`docs/STAKEHOLDER_HANDOFF.md`](./docs/STAKEHOLDER_HANDOFF.md) before presenting operational flows.
 
@@ -81,6 +85,7 @@ The Expo config plugin applies these environment variables to the release signin
 ## Checks and documents
 
 ```cmd
+npm run check:locales
 npm run typecheck
 ```
 

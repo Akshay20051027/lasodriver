@@ -3,6 +3,7 @@ import { Text, View } from "react-native";
 import { ActionButton, Heading, Muted, Panel, Screen } from "../components/Ui";
 import { spacing, ThemeTokens } from "../theme/tokens";
 import { DriverSettings, DriverState, SimulationScenario } from "../simulation/types";
+import { useLocalization } from "../localization";
 
 const latencyOptions = [0, 220, 700];
 const scenarios: SimulationScenario[] = ["normal", "no_requests", "service_error"];
@@ -15,6 +16,7 @@ export function DeveloperToolsScreen({
   onClose,
   onUpdateSettings,
   onQueueSync,
+  onReview,
 }: {
   state: DriverState;
   theme: ThemeTokens;
@@ -23,16 +25,18 @@ export function DeveloperToolsScreen({
   onClose: () => void;
   onUpdateSettings: (updates: Partial<DriverSettings>) => void;
   onQueueSync: () => void;
+  onReview: (status: "approved" | "rejected") => void;
 }) {
+  const { t } = useLocalization();
   return (
     <Screen theme={theme} contentStyle={{ paddingTop: spacing.md, paddingBottom: spacing.xl }}>
       <Heading
-        title="Developer tools"
-        subtitle="Available in development builds only"
+        title={t("developer.title")}
+        subtitle={t("developer.subtitle")}
         theme={theme}
         action={
           <ActionButton
-            label="Close"
+            label={t("common.close")}
             icon="close"
             variant="outline"
             compact
@@ -42,7 +46,7 @@ export function DeveloperToolsScreen({
         }
       />
       <Panel theme={theme}>
-        <Text style={{ color: theme.text, fontWeight: "600" }}>Response delay</Text>
+        <Text style={{ color: theme.text, fontWeight: "600" }}>{t("developer.responseDelay")}</Text>
         <View style={{ flexDirection: "row", gap: spacing.sm }}>
           {latencyOptions.map((latency) => (
             <View key={latency} style={{ flex: 1 }}>
@@ -57,16 +61,16 @@ export function DeveloperToolsScreen({
             </View>
           ))}
         </View>
-        <Text style={{ color: theme.text, fontWeight: "600" }}>Request scenario</Text>
+        <Text style={{ color: theme.text, fontWeight: "600" }}>{t("developer.requestScenario")}</Text>
         {scenarios.map((scenario) => (
           <ActionButton
             key={scenario}
             label={
               scenario === "normal"
-                ? "Normal requests"
+                ? t("developer.normal")
                 : scenario === "no_requests"
-                  ? "No requests available"
-                  : "Show an error"
+                  ? t("developer.none")
+                  : t("developer.error")
             }
             compact
             variant={state.settings.scenario === scenario ? "primary" : "outline"}
@@ -76,14 +80,21 @@ export function DeveloperToolsScreen({
           />
         ))}
         <ActionButton
-          label="Preview ride event"
+          label={t("developer.previewEvent")}
           icon="code-json"
           variant="outline"
           theme={theme}
           onPress={onQueueSync}
           disabled={busy || !state.currentRide}
         />
-        <Muted theme={theme}>Events in preview: {syncQueueCount}</Muted>
+        <Muted theme={theme}>{t("developer.previewQueue", { count: syncQueueCount })}</Muted>
+        {state.profile.registrationStatus === "pending" ? (
+          <>
+            <Text style={{ color: theme.text, fontWeight: "600" }}>{t("developer.registrationReview")}</Text>
+            <ActionButton label={t("onboarding.approve")} icon="check-circle-outline" theme={theme} onPress={() => onReview("approved")} loading={busy} />
+            <ActionButton label={t("onboarding.requestChanges")} icon="alert-circle-outline" variant="outline" theme={theme} onPress={() => onReview("rejected")} loading={busy} />
+          </>
+        ) : null}
       </Panel>
     </Screen>
   );
