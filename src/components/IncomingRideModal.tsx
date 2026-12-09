@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
-import { Animated, Modal, Text, View } from "react-native";
+import { Animated, Modal, View } from "react-native";
+import { LocalizedText as Text } from "./LocalizedText";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { ActionButton, Badge, Muted, Panel } from "./Ui";
 import { fontFamily, spacing, ThemeTokens } from "../theme/tokens";

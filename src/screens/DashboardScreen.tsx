@@ -1,5 +1,6 @@
 import React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { LocalizedText as Text } from "../components/LocalizedText";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { ActionButton, Badge, Heading, MetricCard, Muted, Panel, Screen } from "../components/Ui";
 import { OfflineMap } from "../components/OfflineMap";

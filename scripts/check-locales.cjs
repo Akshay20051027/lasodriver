@@ -5,7 +5,18 @@ const localeDirectory = path.join(__dirname, "..", "src", "localization", "local
 const english = JSON.parse(fs.readFileSync(path.join(localeDirectory, "en.json"), "utf8"));
 const englishKeys = Object.keys(english).sort();
 const placeholderPattern = /\{[^}]+\}/g;
-const localeCodes = ["te", "hi", "ta", "kn"];
+const localeCodes = ["te", "hi", "ta", "kn", "dz"];
+const dzongkhaScriptExceptions = new Set([
+  "onboarding.document.aadhaar",
+  "onboarding.document.pan",
+  "account.english",
+  "account.telugu",
+  "account.hindi",
+  "account.tamil",
+  "account.kannada",
+  "account.vehicleCategory.mini",
+  "account.vehicleCategory.sedan",
+]);
 
 for (const localeCode of localeCodes) {
   const locale = JSON.parse(
@@ -20,10 +31,23 @@ for (const localeCode of localeCodes) {
     const translated = (locale[key].match(placeholderPattern) ?? []).sort();
     return JSON.stringify(source) !== JSON.stringify(translated);
   });
+  const missingDzongkhaScript =
+    localeCode === "dz"
+      ? englishKeys.filter(
+          (key) =>
+            !dzongkhaScriptExceptions.has(key) &&
+            !/[\u0F00-\u0FFF]/u.test(locale[key] ?? ""),
+        )
+      : [];
 
-  if (missing.length || unexpected.length || placeholderMismatches.length) {
+  if (
+    missing.length ||
+    unexpected.length ||
+    placeholderMismatches.length ||
+    missingDzongkhaScript.length
+  ) {
     console.error(
-      `${localeCode}: missing=${missing.join(",") || "none"}; unexpected=${unexpected.join(",") || "none"}; placeholder mismatches=${placeholderMismatches.join(",") || "none"}`,
+      `${localeCode}: missing=${missing.join(",") || "none"}; unexpected=${unexpected.join(",") || "none"}; placeholder mismatches=${placeholderMismatches.join(",") || "none"}; missing Dzongkha script=${missingDzongkhaScript.join(",") || "none"}`,
     );
     process.exitCode = 1;
   } else {

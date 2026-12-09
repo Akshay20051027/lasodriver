@@ -5,14 +5,13 @@ import {
   ScrollView,
   StyleProp,
   StyleSheet,
-  Text,
-  TextInput,
-  TextInputProps,
   View,
   ViewStyle,
+  TextInputProps,
 } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { fontFamily, radius, spacing, ThemeTokens } from "../theme/tokens";
+import { LocalizedText as Text, LocalizedTextInput as TextInput } from "./LocalizedText";
 
 type IconName = React.ComponentProps<typeof MaterialCommunityIcons>["name"];
 

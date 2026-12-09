@@ -4,8 +4,9 @@ import telugu from "./locales/te.json";
 import hindi from "./locales/hi.json";
 import tamil from "./locales/ta.json";
 import kannada from "./locales/kn.json";
+import dzongkha from "./locales/dz.json";
 
-export type LanguageCode = "en" | "te" | "hi" | "ta" | "kn";
+export type LanguageCode = "en" | "te" | "hi" | "ta" | "kn" | "dz";
 export type TranslationKey = keyof typeof english;
 export type TranslationParams = Record<string, string | number>;
 
@@ -15,6 +16,7 @@ const dictionaries: Record<LanguageCode, Record<TranslationKey, string>> = {
   hi: hindi,
   ta: tamil,
   kn: kannada,
+  dz: dzongkha,
 };
 
 const localeCodes: Record<LanguageCode, string> = {
@@ -23,6 +25,7 @@ const localeCodes: Record<LanguageCode, string> = {
   hi: "hi-IN",
   ta: "ta-IN",
   kn: "kn-IN",
+  dz: "dz-BT",
 };
 
 const LanguageContext = createContext<LanguageCode>("en");
@@ -140,6 +143,9 @@ export function normalizeLanguage(value: unknown): LanguageCode {
     case "kn":
     case "Kannada":
       return "kn";
+    case "dz":
+    case "Dzongkha":
+      return "dz";
     default:
       return "en";
   }

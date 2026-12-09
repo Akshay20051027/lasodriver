@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Image, Text, View } from "react-native";
+import { Image, View } from "react-native";
+import { LocalizedText as Text } from "../components/LocalizedText";
 import { ActionButton, Badge, Field, Muted, Panel, Screen } from "../components/Ui";
 import { fontFamily, radius, spacing, ThemeTokens } from "../theme/tokens";
 import { DEMO_LOGIN_OTP } from "../simulation/types";

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { Alert, Pressable, StyleSheet, View } from "react-native";
+import { LocalizedText as Text } from "../components/LocalizedText";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import {
   ActionButton,
@@ -38,6 +39,7 @@ type AccountMenuRow = {
 };
 const notificationKeys: Record<string, [TranslationKey, TranslationKey]> = {
   "Welcome to LaSO Driver": ["notifications.welcome.title", "notifications.welcome.message"],
+  "Welcome to LASSO Driver": ["notifications.welcome.title", "notifications.welcome.message"],
   "New ride request": ["notifications.newRide.title", "notifications.newRide.message"],
   "Earning added": ["notifications.earning.title", "notifications.earning.message"],
   "Daily target achieved": ["notifications.target.title", "notifications.target.message"],
@@ -588,6 +590,7 @@ export function MoreScreen({
                   ["hi", t.hindi],
                   ["ta", tr("account.tamil")],
                   ["kn", tr("account.kannada")],
+                  ["dz", tr("account.dzongkha")],
                 ] as const).map(([code, label]) => (
                   <OptionChip
                     key={code}

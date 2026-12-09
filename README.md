@@ -46,9 +46,11 @@ Local simulation data is persisted with AsyncStorage. In development builds, the
 
 ## Account and settings
 
-The Account & settings screen groups driver profile, vehicle details, registration documents, notifications, appearance, language, support, safety information, and session controls. English, Telugu, Hindi, Tamil, and Kannada are available; the selected language is persisted on this device and shared throughout the application. Theme choices are System, Light, and Dark. Version text comes from the Expo application configuration.
+The Account & settings screen groups driver profile, vehicle details, registration documents, notifications, appearance, language, support, safety information, and session controls. English, Telugu, Hindi, Tamil, Kannada, and Dzongkha are available; the selected language is persisted on this device and shared throughout the application. Theme choices are System, Light, and Dark. Version text comes from the Expo application configuration.
 
-Localization resources are in `src/localization/locales/`. Keep the same keys and `{placeholder}` names in every locale. Add a key to `en.json`, then translate it in `te.json`, `hi.json`, `ta.json`, and `kn.json`. The provider in `src/localization/index.tsx` owns locale selection, text interpolation, and localized number, currency, and date formatting. Run `npm run check:locales` to verify key and placeholder parity, and `npm run typecheck` to check call sites.
+Localization resources are in `src/localization/locales/`. Keep the same keys and `{placeholder}` names in every locale. Add a key to `en.json`, then translate it in `te.json`, `hi.json`, `ta.json`, `kn.json`, and `dz.json`. The provider in `src/localization/index.tsx` owns locale selection, text interpolation, and localized number, currency, and date formatting. Dzongkha uses the `dz-BT` locale and the bundled Noto Serif Tibetan font (SIL Open Font License); its text styling is applied app-wide only when Dzongkha is selected. Run `npm run check:locales` to verify key, placeholder, and Tibetan-script coverage, and `npm run typecheck` to check call sites.
+
+Dzongkha emulator captures: [Home](docs/screenshots/localization-home-dz.png), [Account & settings — dark](docs/screenshots/localization-account-dz.png), and [Preferences — light](docs/screenshots/localization-preferences-dz-light.png) / [dark](docs/screenshots/localization-preferences-dz-dark.png).
 
 The official LaSO wordmark supplied for the Driver App is used in the sign-in screen, splash screen, and launcher assets. Update the source artwork in `assets/brand/laso-logo.png` and regenerate the Expo and Android launcher derivatives together when the brand asset changes.
 

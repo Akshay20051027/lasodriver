@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { ScrollView, View } from "react-native";
+import { LocalizedText as Text } from "../components/LocalizedText";
 import { ActionButton, Badge, Field, Heading, Muted, Panel } from "../components/Ui";
 import { fontFamily, spacing, ThemeTokens } from "../theme/tokens";
 import { DocumentKey, DriverProfile, RegistrationStatus, VehicleCategory } from "../simulation/types";

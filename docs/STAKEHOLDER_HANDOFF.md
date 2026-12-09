@@ -18,7 +18,7 @@ These are not real authentication, identity verification, dispatch, live navigat
 
 ## Account preferences
 
-Account & settings supports persisted System/Light/Dark appearance and English, Telugu, Hindi, Tamil, and Kannada across the application. Language selection is persisted on this device and updates visible interface copy, numeric, currency, and date formatting. Older saved `"English"` and `"Hindi"` preferences are migrated to the corresponding locale codes when the app loads.
+Account & settings supports persisted System/Light/Dark appearance and English, Telugu, Hindi, Tamil, Kannada, and Dzongkha across the application. Language selection is persisted on this device and updates visible interface copy, numeric, currency, and date formatting. Older saved language names are migrated to the corresponding locale codes when the app loads. Dzongkha text uses the bundled Noto Serif Tibetan font under the SIL Open Font License.
 
 Development-only simulation controls are available from the React Native developer menu in debug builds. They are kept outside the driver's Account & settings and standard tab navigation, and are not included in release builds.
 

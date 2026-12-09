@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Alert, DevSettings, Modal, Pressable, Text, useColorScheme, View } from "react-native";
+import { Alert, DevSettings, Modal, Pressable, useColorScheme, View } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
 import Constants from "expo-constants";
@@ -7,6 +7,7 @@ import { useFonts } from "expo-font";
 import * as FileSystem from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { ActionButton, Panel } from "./components/Ui";
+import { LocalizedText as Text } from "./components/LocalizedText";
 import { IncomingRideModal } from "./components/IncomingRideModal";
 import { AuthScreen } from "./screens/AuthScreen";
 import { DashboardScreen } from "./screens/DashboardScreen";
@@ -41,6 +42,7 @@ export function DriverApp() {
     LassoRoboto: require("../assets/fonts/Roboto-Regular.ttf"),
     LassoRobotoMedium: require("../assets/fonts/Roboto-Medium.ttf"),
     LassoRobotoBold: require("../assets/fonts/Roboto-Bold.ttf"),
+    LassoNotoSerifTibetan: require("../assets/fonts/NotoSerifTibetan.ttf"),
   });
   const [state, setState] = useState<DriverState | null>(null);
   const language: LanguageCode = state?.settings.language ?? "en";

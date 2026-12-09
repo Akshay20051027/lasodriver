@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { LocalizedText as Text } from "./LocalizedText";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { fontFamily, radius, ThemeTokens } from "../theme/tokens";
 import { useLocalization } from "../localization";

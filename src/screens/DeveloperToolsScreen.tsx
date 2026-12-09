@@ -1,5 +1,6 @@
 import React from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { LocalizedText as Text } from "../components/LocalizedText";
 import { ActionButton, Heading, Muted, Panel, Screen } from "../components/Ui";
 import { spacing, ThemeTokens } from "../theme/tokens";
 import { DriverSettings, DriverState, SimulationScenario } from "../simulation/types";
